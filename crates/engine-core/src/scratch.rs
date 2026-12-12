@@ -333,7 +333,7 @@ mod linux {
         let mountinfo = std::fs::read_to_string("/proc/self/mountinfo").ok()?;
         let cwd = std::env::current_dir().ok()?;
         let writable = |dir: &Path| tempfile::Builder::new().prefix(".photocraft-").tempfile_in(dir).is_ok();
-        let cache_scratch = || cache_home().map(|cache| real(&cwd, &cache.join("photocraft").join("scratch")));
+        let cache_scratch = || cache_home().map(|cache| real(&cwd, &cache.join("zankaphoto").join("scratch")));
         disk_backed_temp(&real(&cwd, temp), || real(&cwd, Path::new("/var/tmp")), &mountinfo, writable, cache_scratch)
     }
 

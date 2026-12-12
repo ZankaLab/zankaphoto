@@ -1,12 +1,12 @@
-//! The craft framework's runtime on PhotoCraft's context, hosted through `craft::ui::shell::embed`
+//! The craft framework's runtime on ZankaPhoto's context, hosted through `craft::ui::shell::embed`
 //! (craft-libs docs/craft-framework.md 2.2, "Host the runtime from your own eframe `App`"):
-//! installed once with PhotoCraft's fonts, then given PhotoCraft's preferences before each frame.
+//! installed once with ZankaPhoto's fonts, then given ZankaPhoto's preferences before each frame.
 //!
 //! eframe's `ui` calls `embed::before_ui` first, which hands the runtime the native window (on
 //! Windows the runtime answers its hit test: resize edges, the title bar's move area, snap
 //! layouts) and fits the window to its monitor once.
 //!
-//! The `craft` facade features PhotoCraft enables for this: `text`, `text-font-picker`,
+//! The `craft` facade features ZankaPhoto enables for this: `text`, `text-font-picker`,
 //! `font-manager`, `menu`, `timeline` and `print`, plus `dialogs` on native targets.
 
 use photocraft_engine::actions_cmds::ActionsExt;
@@ -67,7 +67,7 @@ pub(crate) fn placement_store(settings: Option<&std::path::Path>) -> Option<Arc<
 /// Only `theme::install_runtime` calls it.
 pub(crate) fn install(ctx: &egui::Context, fonts: &UiFonts<'_>, frame: Option<Decision>, settings: Option<&std::path::Path>) {
     // The wheel zooms with the canvas's own keys and scrolls sideways with Shift or Command, as
-    // PhotoCraft's input always has.
+    // ZankaPhoto's input always has.
     let wheel = WheelModifiers::new(egui::Modifiers::NONE, egui::Modifiers::SHIFT | egui::Modifiers::COMMAND);
     let wake = ctx.clone();
     // Only a window the platform decided a frame for has a desktop behind it. A headless context (integration tests,
@@ -105,7 +105,7 @@ pub(crate) fn install(ctx: &egui::Context, fonts: &UiFonts<'_>, frame: Option<De
 #[cfg(test)]
 type TestBody = Box<dyn FnMut(&mut egui::Ui, &mut PhotocraftApp)>;
 
-/// What PhotoCraft keeps for the framework: the `Host` its components read services from, and
+/// What ZankaPhoto keeps for the framework: the `Host` its components read services from, and
 /// the host of the framework dialogs it opens.
 pub struct Framework {
     /// A test harness's own pass body, run in place of the app's frame (see [`BuildApp`]).
@@ -159,7 +159,7 @@ pub struct Framework {
     pub(crate) brush_step_held: Option<egui::Key>,
     /// The suite's theme selection, shared with the other Craft apps.
     suite: SuiteClient,
-    /// The theme slots and mode as PhotoCraft's preferences and the suite last agreed on them.
+    /// The theme slots and mode as ZankaPhoto's preferences and the suite last agreed on them.
     synced: Option<ThemePrefs>,
     /// The preferences' rev `synced` was taken at: with no suite move since, nothing to sync.
     synced_rev: Option<u64>,
@@ -207,7 +207,7 @@ impl ThemePrefs {
         ThemePrefs { mode: i.appearance_mode, dark: i.dark_theme.clone(), light: i.light_theme.clone(), size: i.density }
     }
 
-    /// What the suite shows: its chosen fields, else PhotoCraft's defaults.
+    /// What the suite shows: its chosen fields, else ZankaPhoto's defaults.
     fn of_suite(choice: &SuiteChoice) -> Self {
         let defaults = defaults();
         let shown = choice.with_defaults(&defaults);
@@ -255,7 +255,7 @@ fn app_density(size: Size) -> UiDensity {
     }
 }
 
-/// The suite's size for PhotoCraft's density preference; the root resolves its tokens under it.
+/// The suite's size for ZankaPhoto's density preference; the root resolves its tokens under it.
 fn suite_size(density: UiDensity) -> Size {
     match density {
         UiDensity::Compact => Size::Compact,
@@ -263,12 +263,12 @@ fn suite_size(density: UiDensity) -> Size {
     }
 }
 
-/// PhotoCraft's theme in the dark mode when nobody chose one: Pro (Medium Gray).
+/// ZankaPhoto's theme in the dark mode when nobody chose one: Pro (Medium Gray).
 const DEFAULT_DARK: &str = "craft.artcraft";
-/// PhotoCraft's theme in the light mode when nobody chose one: Pro (Light).
+/// ZankaPhoto's theme in the light mode when nobody chose one: Pro (Light).
 const DEFAULT_LIGHT: &str = "craft.pro";
 
-/// What PhotoCraft shows for each suite field nobody has chosen: Pro (Medium Gray) in the dark
+/// What ZankaPhoto shows for each suite field nobody has chosen: Pro (Medium Gray) in the dark
 /// mode, Pro in the light, and the dark mode, with the Creative component set.
 fn defaults() -> AppDefaults {
     let theme = |id: &str| ThemeId::parse(id).unwrap_or_else(|_| ThemeId::suite_default());
@@ -281,7 +281,7 @@ fn defaults() -> AppDefaults {
     }
 }
 
-/// PhotoCraft's size overrides: Photoshop's panel dock width, a roomier dialog margin (twice the panel padding, so
+/// ZankaPhoto's size overrides: Photoshop's panel dock width, a roomier dialog margin (twice the panel padding, so
 /// short questions such as "Unsaved changes" do not look cramped), and 12-point Label and Mono text in the compact density.
 const SIZES: &[u8] = include_bytes!("sizes.json");
 
@@ -292,7 +292,7 @@ fn app_sizes() -> &'static Arc<AppSizes> {
     &SIZES_ONCE
 }
 
-/// The root values PhotoCraft gives the runtime before the theme, mode, scale and direction: the
+/// The root values ZankaPhoto gives the runtime before the theme, mode, scale and direction: the
 /// contrast, size and sizes a theme's tokens resolve under.
 fn base_root() -> RootEnv {
     let mut root = RootEnv::new();
@@ -323,7 +323,7 @@ impl Default for Framework {
 
 fn build_host(sections: &Arc<PrefSections>, lang: &str, files: Option<&Arc<dyn Files>>) -> Host {
     let i18n = i18n::framework_i18n();
-    let mut builder = Host::builder(AppInfo { id: "photocraft", name: "PhotoCraft", version: env!("CARGO_PKG_VERSION") })
+    let mut builder = Host::builder(AppInfo { id: "photocraft", name: "ZankaPhoto", version: env!("CARGO_PKG_VERSION") })
         .i18n(Arc::clone(i18n))
         .settings(Arc::clone(sections) as Arc<dyn SectionStore>)
         .jobs(craft::host::default_jobs());
@@ -396,7 +396,7 @@ impl Framework {
         self.sections.sync(session);
     }
 
-    /// The input for the coming frame, from PhotoCraft's preferences: the held states of every command
+    /// The input for the coming frame, from ZankaPhoto's preferences: the held states of every command
     /// source, the held catalog and overrides, and `gate` over the commands.
     fn frame_input(
         &mut self,
@@ -529,9 +529,9 @@ impl Framework {
         changed
     }
 
-    /// The theme `id` to show in the dark or light mode: PhotoCraft's palette for it, else its
+    /// The theme `id` to show in the dark or light mode: ZankaPhoto's palette for it, else its
     /// tokens resolved from the suite's definition under the root's contrast, size and sizes, as
-    /// the runtime resolves its own. A theme the suite can't resolve shows as PhotoCraft's default
+    /// the runtime resolves its own. A theme the suite can't resolve shows as ZankaPhoto's default
     /// for the mode.
     pub(crate) fn theme_for(&self, id: &ThemeId, dark: bool, ctx: &egui::Context) -> AppTheme {
         #[cfg(test)]
@@ -576,7 +576,7 @@ impl Framework {
         }
     }
 
-    /// The name of theme `id` for a menu: PhotoCraft's own name for its palettes, else the suite's.
+    /// The name of theme `id` for a menu: ZankaPhoto's own name for its palettes, else the suite's.
     pub(crate) fn theme_name(&self, id: &ThemeId, dark: bool) -> String {
         AppTheme::palette_label(id.as_str(), dark)
             .map(str::to_owned)
@@ -611,7 +611,7 @@ impl Framework {
     }
 
     /// Takes the runtime's keymap overrides built from `key` ([`Self::overrides_key`]). The pane
-    /// moves are unbound in the overrides, because PhotoCraft's own table binds F6 and Shift+F6
+    /// moves are unbound in the overrides, because ZankaPhoto's own table binds F6 and Shift+F6
     /// (Window › Color, Select › Modify › Feather) until those are a framework `CommandSet`. The
     /// held `Arc` is replaced only when the bindings differ, so the runtime rebuilds its keymap
     /// only on a change.
@@ -761,7 +761,7 @@ pub(crate) fn run_command(app: &mut PhotocraftApp, ctx: &egui::Context, command:
 
 impl PhotocraftApp {
     /// Before each frame (`raw_input_hook`): the runtime's output of the last frame, and its
-    /// input for this one. Of the output, PhotoCraft keeps the fired commands (`shortcuts::handle`
+    /// input for this one. Of the output, ZankaPhoto keeps the fired commands (`shortcuts::handle`
     /// runs them), the commands the canvas ran (`record_view_commands`, in `logic`) and whether a
     /// component refused its input.
     pub(crate) fn framework_before_input_with_repeat(&mut self, ctx: &egui::Context, shortcuts_repeat: bool) {
@@ -808,13 +808,13 @@ impl PhotocraftApp {
         self.framework_before_input_with_repeat(ctx, false);
     }
 
-    /// Whether a dialog is open, PhotoCraft's own or a framework one: the canvas, shortcuts, menus and tools under it
+    /// Whether a dialog is open, ZankaPhoto's own or a framework one: the canvas, shortcuts, menus and tools under it
     /// take no input.
     pub fn dialog_open(&self) -> bool {
         !self.framework.dialogs.stack().is_empty()
     }
 
-    /// How many dialogs are open, PhotoCraft's own and framework ones.
+    /// How many dialogs are open, ZankaPhoto's own and framework ones.
     pub fn dialog_count(&self) -> usize {
         self.framework.dialogs.stack().ids().count()
     }
@@ -825,7 +825,7 @@ impl PhotocraftApp {
     }
 }
 
-/// The framework's settings sections, kept in PhotoCraft's preferences (`Preferences::sections`).
+/// The framework's settings sections, kept in ZankaPhoto's preferences (`Preferences::sections`).
 /// Components write from inside a pass, where the session isn't reachable: the tables wait here
 /// and reach the preferences before the next frame.
 #[derive(Default)]
@@ -901,7 +901,7 @@ impl SectionStore for PrefSections {
 }
 
 /// One frame with the runtime installed on a fresh context, running only the root window's close
-/// path with PhotoCraft's decision, as `logic` does.
+/// path with ZankaPhoto's decision, as `logic` does.
 #[cfg(test)]
 pub(crate) fn close_path_frame(app: &mut PhotocraftApp, input: egui::RawInput) -> egui::FullOutput {
     let ctx = app.ctx().clone();
@@ -1031,7 +1031,7 @@ mod tests {
         assert_eq!(session.prefs.settings_rev(), settings, "the panels keep their versions");
     }
 
-    /// Every theme PhotoCraft has a palette for names a framework built-in.
+    /// Every theme ZankaPhoto has a palette for names a framework built-in.
     #[test]
     fn every_palette_theme_is_a_builtin() {
         let builtins = craft::theme::builtins();
@@ -1041,7 +1041,7 @@ mod tests {
         assert_eq!(crate::theme::AppTheme::pro_medium().id().as_str(), "craft.artcraft");
     }
 
-    /// The size overrides PhotoCraft ships read without an error, so none is dropped at startup.
+    /// The size overrides ZankaPhoto ships read without an error, so none is dropped at startup.
     #[test]
     fn the_size_overrides_parse() {
         if let Err(errors) = craft::theme::AppSizes::parse(super::SIZES) {

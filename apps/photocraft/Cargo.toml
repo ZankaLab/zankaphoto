@@ -3,9 +3,14 @@ name = "photocraft"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-default-run = "photocraft"
+default-run = "zankaphoto"
 description = "PhotoCraft: an open-source, native image editor"
 build = "build.rs"
+
+# The crate keeps its upstream name for simple merges; the program is zankaphoto.exe.
+[[bin]]
+name = "zankaphoto"
+path = "src/main.rs"
 
 [features]
 # Open HEIC/HEIF photos (the optional craft-heif crate). Not default so distributors choose

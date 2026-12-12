@@ -234,7 +234,7 @@ fn the_token_file_is_private_to_the_user() {
 fn the_lock_file_and_a_new_settings_folder_are_private_to_the_user() {
     use std::os::unix::fs::PermissionsExt;
     let mode = |p: &Path| std::fs::metadata(p).unwrap().permissions().mode() & 0o777;
-    let dir = temp_dir("lock-mode").join("photocraft");
+    let dir = temp_dir("lock-mode").join("zankaphoto");
     let first = primary(&dir);
     assert_eq!((mode(&dir), mode(&dir.join(LOCK_FILE))), (0o700, 0o600));
     drop(first);

@@ -77,7 +77,8 @@ pub fn credits() -> Credits {
     Credits::new(people, models, TOTAL_COMMITS)
 }
 
-/// The About tab's contents: name, blurb, version, the community button and the project links.
+/// The About tab's contents: name, blurb, version and the project links. ZankaPhoto is a fork, so it shows no
+/// community button: the ArtCraft Discord is upstream's community, not ours.
 pub fn about_info(_app: &PhotocraftApp) -> AboutInfo {
     about_info_for(crate::os_window::identity(), photocraft_engine::build_info::long_version(), photocraft_engine::build_info::git_sha())
 }
@@ -94,8 +95,7 @@ fn about_info_for(identity: crate::os_window::LaunchIdentity, version: String, c
         links.push(AboutLink::new(tl!("Report a problem"), crate::links::ISSUES));
     }
     let version = if nightly { nightly_about_version(&version, commit) } else { version };
-    AboutInfo::new(crate::os_window::name_for(identity), tl!("PhotoCraft — an open-source, native image editor written in Rust."), version)
-        .community(AboutLink::new(tl!("Join us on Discord"), crate::links::DISCORD))
+    AboutInfo::new(crate::os_window::name_for(identity), tl!("ZankaPhoto — an open-source, native image editor written in Rust."), version)
         .links(links)
         .built_with("egui · wgpu · photocraft-engine")
 }
@@ -137,14 +137,14 @@ mod nightly_about_tests {
     #[test]
     fn stable_about_preserves_its_name_version_and_existing_links() {
         let info = about_info_for(LaunchIdentity::Stable, "0.23.1 (dev build)".into(), None);
-        let expected = AboutInfo::new("PhotoCraft", "", "0.23.1 (dev build)".to_owned());
+        let expected = AboutInfo::new("ZankaPhoto", "", "0.23.1 (dev build)".to_owned());
         assert_eq!(info.app_name, expected.app_name);
         assert_eq!(info.version, expected.version);
         assert_eq!(
             info.links.iter().map(|link| link.url.as_str()).collect::<Vec<_>>(),
             [crate::links::APP_PAGE, crate::links::GITHUB, crate::links::ARTCRAFT_WEBSITE]
         );
-        assert_eq!(info.community.unwrap().url, crate::links::DISCORD);
+        assert!(info.community.is_none(), "a fork does not invite people into upstream's Discord as its own");
     }
 
     #[test]
@@ -152,12 +152,12 @@ mod nightly_about_tests {
         let commit = "0123456789abcdef0123456789abcdef01234567";
         let version = "0.23.1-nightly.20261121.17.1.g0123456789ab";
         let info = about_info_for(LaunchIdentity::NightlyV1, version.into(), Some(commit));
-        let expected = AboutInfo::new("PhotoCraft Nightly", "", nightly_about_version(version, Some(commit)));
+        let expected = AboutInfo::new("ZankaPhoto Nightly", "", nightly_about_version(version, Some(commit)));
         assert_eq!(info.app_name, expected.app_name);
         assert_eq!(info.version, expected.version);
         assert_eq!(info.links.len(), 4);
         assert_eq!(info.links.last().unwrap().url, crate::links::ISSUES);
-        assert_eq!(info.community.unwrap().url, crate::links::DISCORD);
+        assert!(info.community.is_none(), "a fork does not invite people into upstream's Discord as its own");
     }
 
     #[test]
